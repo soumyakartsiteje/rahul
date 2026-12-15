@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><title>Attendance</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--p:#4f46e5;--p2:#7c3aed;--g:#10b981;--r:#ef4444;--bg:#f4f5fb;--tx:#1e1b3a;--mu:#6b7280}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#dfe2f3;color:var(--tx)}
+#app{max-width:430px;min-height:100vh;margin:auto;background:var(--bg);position:relative;display:flex;flex-direction:column;box-shadow:0 0 30px #0002}
+#hd{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 26px;border-radius:0 0 28px 28px}
+#hd .top{display:flex;justify-content:space-between;align-items:center}#hd h2{margin:0;font-size:20px}#hd small{opacity:.85}
+.ib{background:#fff3;border:0;color:#fff;width:38px;height:38px;border-radius:50%;font-size:17px}
+#ct{flex:1;padding:16px 16px 96px;overflow-y:auto}
+#nv{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0001;border-radius:22px 22px 0 0;z-index:500}
+#nv button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#nv button i{font-style:normal;font-size:22px}#nv button.on{color:var(--p);font-weight:600}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px #4f46e514}
+input{width:100%;padding:13px 14px;border:1.5px solid #e4e6f2;border-radius:12px;font:inherit;margin:5px 0;background:#fafaff}
+.btn{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font:600 16px system-ui;margin-top:8px}
+.sm{padding:8px 14px;width:auto;font-size:14px;border-radius:10px;margin:0}.btn.g{background:var(--g)}.btn.r{background:var(--r)}
+.login{min-height:100vh;background:linear-gradient(160deg,var(--p),var(--p2));display:flex;flex-direction:column;justify-content:center;padding:28px;color:#fff}
+.login .logo{width:84px;height:84px;border-radius:26px;background:#fff3;display:flex;align-items:center;justify-content:center;font-size:42px;margin:0 auto 14px}
+.login .card{color:var(--tx);margin-top:20px;padding:20px}
+.clock{text-align:center;font-size:40px;font-weight:700;letter-spacing:1px}.chip{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;color:#fff}
+.pending{background:#f59e0b}.approved{background:var(--g)}.rejected{background:var(--r)}.in{background:var(--g)}.out{background:var(--mu)}
+.cam{width:210px;height:210px;border-radius:50%;overflow:hidden;margin:12px auto;border:5px solid #fff;box-shadow:0 0 0 4px var(--p);background:#000}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.pbtn{width:130px;height:130px;border-radius:50%;border:0;color:#fff;font:700 18px system-ui;margin:6px auto;display:block;box-shadow:0 10px 24px #0003;background:var(--g)}
+.pbtn.o{background:var(--r)}.pbtn:disabled{opacity:.5}
+.li{display:flex;gap:12px;align-items:center}.li .m{flex:1;min-width:0}.li b{display:block}.li small{color:var(--mu)}
+.av{width:54px;height:54px;border-radius:14px;object-fit:cover;background:#e4e6f2;display:flex;align-items:center;justify-content:center;font-size:24px}
+.pair{display:flex;gap:8px;margin:10px 0}.pair div{flex:1;text-align:center;font-size:11px;color:var(--mu)}.pair img{width:100%;height:120px;object-fit:cover;border-radius:12px}
+.acts{display:flex;gap:8px}.acts .btn{flex:1}
+.stats{display:flex;gap:10px;margin-bottom:12px}.stats .card{flex:1;text-align:center;margin:0;padding:12px}.stats b{font-size:22px;color:var(--p)}.stats small{display:block;color:var(--mu)}
+#map{height:calc(100vh - 330px);min-height:260px;border-radius:18px;margin-bottom:12px}
+.fab{position:fixed;bottom:84px;right:max(16px,calc(50% - 199px));width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-size:28px;box-shadow:0 6px 16px #4f46e566;z-index:600}
+.sheet{position:fixed;inset:0;background:#0007;z-index:900;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:#fff;width:100%;max-width:430px;border-radius:24px 24px 0 0;padding:20px;max-height:90vh;overflow:auto}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#1e1b3a;color:#fff;padding:10px 18px;border-radius:20px;z-index:999;font-size:14px;display:none}
+.hide{display:none!important}h3{margin:0 0 8px}
+</style></head><body>
+<div id="app"><div id="hd" class="hide"></div><div id="ct"></div><nav id="nv" class="hide"></nav></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);let ME,map,fenceC,markers=[],liveT,watchT,lastPing=0,stream,clockT,cur;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)};
+const gt=()=>{try{return localStorage.getItem('tk')||window.TK||''}catch(e){return window.TK||''}};
+async function api(a,d){let r,t,j;try{r=await fetch('api.php?a='+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({_t:gt()},d||{}))});t=await r.text();try{j=JSON.parse(t)}catch(_){const m=t.match(/[\[{][\s\S]*[\]}]/);j=JSON.parse(m[0])}}catch(e){toast(t?'Server jawab galat: '+t.replace(/<[^>]*>/g,' ').slice(0,90):'Internet/Server error');throw e}if(j.error){toast(j.error);throw j.error}return j}
+let LL;function loadLeaflet(){if(window.L)return Promise.resolve();return LL||(LL=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.append(c);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=ok;s.onerror=()=>{toast('Map load nahi hua');no()};document.head.append(s)}))}
+function stopAll(){clearInterval(liveT);clearInterval(clockT);stream&&stream.getTracks().forEach(t=>t.stop());stream=null}
+function shell(title,sub,tabs,def){$('#hd').classList.remove('hide');$('#nv').classList.remove('hide');
+$('#hd').innerHTML=`<div class="top"><div><small>${sub}</small><h2>${title}</h2></div><button class="ib" onclick="logout()">⏻</button></div><div id="hx"></div>`;
+$('#nv').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');go(def)}
+function go(t){stopAll();window.onunhandledrejection=()=>{};cur=t;document.querySelectorAll('#nv button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));$('#hx').innerHTML='';$('#ct').innerHTML='';VIEWS[t]()}
+async function init(){const r=await api('me').catch(()=>({}));ME=r.me;if(!ME){$('#hd').classList.add('hide');$('#nv').classList.add('hide');return loginUI()}
+const n=ME.name||ME.username;ME.role=='admin'?shell(n,'Admin Panel',[['live','🗺️','Live'],['att','📋','Attendance'],['usr','👥','Users']],'live'):shell(n,'Namaste 👋',[['home','🏠','Home'],['hist','🕘','History']],'home')}
+function loginUI(){$('#ct').style.padding=0;$('#ct').innerHTML=`<div class="login"><div class="logo">📍</div><h1 style="text-align:center;margin:0">Attendance</h1><p style="text-align:center;opacity:.85;margin:4px 0">Selfie + Location se Punch In / Out</p>
+<div class="card"><input id="lu" placeholder="👤  User ID" autocapitalize="off"><input id="lp" type="password" placeholder="🔒  Password"><button class="btn" onclick="login()">Login</button></div></div>`}
+async function login(){const r=await api('login',{username:$('#lu').value.trim(),password:$('#lp').value});window.TK=r.token;try{localStorage.setItem('tk',r.token)}catch(e){}$('#ct').style.padding='';init()}
+async function logout(){window.TK='';try{localStorage.removeItem('tk')}catch(e){}stopAll();navigator.geolocation.clearWatch(watchT);init()}
+function getPos(){return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),()=>{toast('Location permission dein');no()},{enableHighAccuracy:true,timeout:15000}))}
+function snap(){const v=$('#vid'),c=document.createElement('canvas');c.width=480;c.height=v.videoHeight*480/v.videoWidth;c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
+const resize=(f,cb)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=480;c.height=i.height*480/i.width;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};i.src=URL.createObjectURL(f)};
+const VIEWS={
+/* ---- USER ---- */
+async home(){const m=(await api('me')).me;ME=m;const inn=m.last=='in';
+$('#hx').innerHTML=`<div class="clock" id="clk"></div><div style="text-align:center"><small id="dts"></small></div>`;
+const tick=()=>{const d=new Date();$('#clk').textContent=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});$('#dts').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})};tick();clockT=setInterval(tick,1000);
+$('#ct').innerHTML=`<div class="card" style="text-align:center"><span class="chip ${inn?'in':'out'}">${inn?'● Punched IN':'○ Punched OUT'}</span>
+<div class="cam"><video id="vid" autoplay playsinline muted></video></div><small style="color:var(--mu)">Chehra circle me rakhein</small>
+<button class="pbtn ${inn?'o':''}" id="pb" onclick="punch('${inn?'out':'in'}')">${inn?'PUNCH<br>OUT':'PUNCH<br>IN'}</button><p id="msg" style="margin:6px 0 0;font-size:14px"></p></div>`;
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});$('#vid').srcObject=stream}catch(e){toast('Camera allow karein (HTTPS chahiye)')}
+navigator.geolocation.clearWatch(watchT);if(inn)watchT=navigator.geolocation.watchPosition(p=>{if(Date.now()-lastPing>20000){lastPing=Date.now();api('ping',{lat:p.coords.latitude,lng:p.coords.longitude})}},()=>{},{enableHighAccuracy:true})},
+async hist(){const h=await api('history');$('#hx').innerHTML='<small>Pichle 30 punch</small>';
+$('#ct').innerHTML=h.map(x=>`<div class="card li"><div class="av">${x.type=='in'?'🟢':'🔴'}</div><div class="m"><b>${x.type=='in'?'Punch In':'Punch Out'}</b><small>${x.t} · ${x.inside?'Andar':'Bahar ⚠️'}</small></div><span class="chip ${x.status}">${x.status}</span></div>`).join('')||'<p style="text-align:center;color:var(--mu)">Abhi koi record nahi</p>'},
+/* ---- ADMIN ---- */
+async live(){const l=await api('live');const inn=l.filter(x=>x.last=='in').length;
+$('#hx').innerHTML=`<div class="stats" style="margin:14px 0 0"><div class="card"><b>${l.length}</b><small>Tracked</small></div><div class="card"><b>${inn}</b><small>Punched In</small></div></div>`;
+$('#ct').innerHTML=`<div id="map"></div><div class="card"><div class="li"><div class="m"><b>Geofence Radius: <span id="rv">200</span> m</b><small>Map par tap karke center chunein</small></div><button class="btn sm" onclick="saveFence()">Save</button></div><input type="range" id="fr" min="20" max="2000" step="10" value="200" style="padding:0"></div>`;
+await loadLeaflet();map=L.map('map').setView([23.8,86.43],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM'}).addTo(map);
+const f=(await api('fence_get')).fence;let center=null;
+const draw=(la,ln,r)=>{center=[la,ln];fenceC&&map.removeLayer(fenceC);fenceC=L.circle(center,{radius:r,color:'#4f46e5',fillOpacity:.12}).addTo(map)};
+if(f){$('#fr').value=f.r;$('#rv').textContent=f.r;draw(f.lat,f.lng,f.r);map.setView(center,15)}
+map.on('click',e=>draw(e.latlng.lat,e.latlng.lng,+$('#fr').value));
+$('#fr').oninput=()=>{$('#rv').textContent=$('#fr').value;center&&draw(center[0],center[1],+$('#fr').value)};
+window.saveFence=async()=>{if(!center)return toast('Pehle map par tap karein');await api('fence_set',{lat:center[0],lng:center[1],r:+$('#fr').value});toast('Geofence save ho gaya ✅')};
+const pin=async()=>{const l=await api('live');markers.forEach(m=>map.removeLayer(m));markers=l.map(u=>L.marker([u.lat,u.lng]).addTo(map).bindPopup(`<b>${u.name}</b><br>${u.last=='in'?'IN':'OUT'} · ${u.t.slice(11)}`))};
+pin();liveT=setInterval(pin,10000)},
+async att(){$('#hx').innerHTML=`<input type="date" id="dt" value="${new Date().toLocaleDateString('en-CA')}" style="margin-top:14px;border:0" onchange="loadAtt()">`;loadAtt()},
+async usr(){const us=await api('users');$('#hx').innerHTML=`<small>${us.length} users</small>`;
+$('#ct').innerHTML=us.map(u=>`<div class="card li">${u.photo?`<img class="av" src="${u.photo}" onclick="big(this.src)">`:'<div class="av">👤</div>'}<div class="m"><b>${u.name||'-'}</b><small>ID: ${u.username}</small></div><button class="btn r sm" onclick="delUser(${u.id})">🗑</button></div>`).join('')+'<button class="fab" onclick="addSheet()">＋</button>'}};
+async function loadAtt(){const l=await api('list',{date:$('#dt').value});$('#ct').innerHTML=l.map(x=>`<div class="card"><div class="li"><div class="m"><b>${x.name}</b><small>${x.type.toUpperCase()} · ${x.t.slice(11)} · ${x.inside?'Andar ✅':'Bahar ⚠️'}</small></div><span class="chip ${x.status}">${x.status}</span></div>
+<div class="pair"><div>${x.ref?`<img src="${x.ref}" onclick="big(this.src)">`:'<img alt="">'}Reference</div><div><img src="${x.photo}" onclick="big(this.src)">Punch Photo</div></div>
+<div class="acts"><button class="btn g sm" onclick="ver(${x.id},'approved')">✔ Match</button><button class="btn r sm" onclick="ver(${x.id},'rejected')">✖ Reject</button><a class="btn sm" style="text-decoration:none;text-align:center;flex:.6" target="_blank" href="https://maps.google.com/?q=${x.lat},${x.lng}">📍</a></div></div>`).join('')||'<p style="text-align:center;color:var(--mu)">Is din koi attendance nahi</p>'}
+async function ver(id,s){await api('verify',{id,status:s});toast(s=='approved'?'Approved ✅':'Rejected');loadAtt()}
+function big(s){const d=document.createElement('div');d.className='sheet';d.style.alignItems='center';d.onclick=()=>d.remove();d.innerHTML=`<img src="${s}" style="max-width:92%;max-height:88%;border-radius:14px">`;document.body.append(d)}
+function addSheet(){const d=document.createElement('div');d.className='sheet';d.id='sh';d.innerHTML=`<div><h3>Naya User</h3><input id="nn" placeholder="Poora naam"><input id="nu" placeholder="User ID" autocapitalize="off"><input id="np" placeholder="Password">
+<label style="font-size:13px;color:var(--mu)">Reference photo (selfie)</label><input id="nf" type="file" accept="image/*" capture="user"><button class="btn" onclick="addUser()">Create User</button><button class="btn" style="background:#e4e6f2;color:var(--tx)" onclick="$('#sh').remove()">Cancel</button></div>`;document.body.append(d)}
+function addUser(){const f=$('#nf').files[0];const go=p=>api('user_add',{name:$('#nn').value,username:$('#nu').value,password:$('#np').value,photo:p}).then(()=>{$('#sh').remove();toast('User ban gaya ✅');go2()});const go2=()=>VIEWS.usr();f?resize(f,go):go('')}
+async function delUser(id){if(confirm('Delete karein?')){await api('user_del',{id});VIEWS.usr()}}
+init();
+</script></body></html>
